@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061426">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JARVIS">
+<title>J.A.R.V.I.S.</title>
+<style>
+:root{color-scheme:dark;--cyan:#55eaff;--blue:#238bff;--bg:#030b17}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 40%,#10345a 0,#07182c 34%,#030914 75%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eafaff;display:flex;justify-content:center}
+main{width:min(100%,520px);min-height:100vh;padding:calc(env(safe-area-inset-top) + 22px) 22px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;align-items:center}
+header{width:100%;display:flex;justify-content:space-between;align-items:center}
+.brand small{display:block;color:var(--cyan);letter-spacing:3px;font-size:9px;font-weight:700}.brand h1{font-size:29px;font-weight:300;letter-spacing:6px;margin:5px 0}
+.online{font-size:10px;letter-spacing:2px;color:var(--cyan);border:1px solid #55eaff55;padding:8px 10px;border-radius:20px}
+.reactor{position:relative;width:min(72vw,300px);aspect-ratio:1;margin:8vh auto 22px;display:grid;place-items:center}
+.ring{position:absolute;border:1px solid #55eaff55;border-radius:50%;inset:0;box-shadow:0 0 25px #168bff22,inset 0 0 24px #168bff18}
+.ring.r2{inset:11%;border:2px dashed #55eaff88;animation:spin 18s linear infinite}
+.ring.r3{inset:23%;border:1px solid #55eaffaa;animation:spin 12s linear infinite reverse}
+.core{width:35%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 0,#9df8ff 12%,#24cfff 35%,#0872d6 62%,#06244a 75%);box-shadow:0 0 22px #4deaff,0 0 65px #168bff99;display:grid;place-items:center;color:#06203a;font-size:38px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status{font:600 11px ui-monospace,monospace;letter-spacing:2px;color:var(--cyan);margin:0 0 24px;text-align:center}
+.panel{width:100%;border:1px solid #55eaff55;background:#071a2dcc;border-radius:17px;padding:17px;min-height:122px;box-shadow:0 0 24px #0077ff18}
+.panel label{display:block;color:var(--cyan);font-size:9px;letter-spacing:2px;font-weight:700;margin-bottom:12px}
+#reply{font-size:16px;line-height:1.5;color:#f2fbff}
+button{font:700 12px inherit;letter-spacing:1.8px;border:0;border-radius:30px;padding:18px 20px;width:100%;background:linear-gradient(100deg,#55eaff,#238bff);color:#031323;margin-top:22px;box-shadow:0 0 26px #159dff55}
+button:active{transform:scale(.98)}button.secondary{background:#0b2139;color:#bcefff;border:1px solid #55eaff66;box-shadow:none;margin-top:10px}
+.hint{font-size:11px;color:#8ba9c5;text-align:center;line-height:1.5;margin-top:auto;padding-top:24px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><small>STARK-INSPIRED PERSONAL ASSISTANT</small><h1>J.A.R.V.I.S.</h1></div><div class="online">● ONLINE</div></header>
+<div class="reactor" aria-label="Animated blue reactor"><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="core">✧</div></div>
+<div class="status" id="status">SYSTEM STANDBY</div>
+<section class="panel"><label>JARVIS COMMUNICATION</label><div id="reply" aria-live="polite">Good evening. How may I assist you?</div></section>
+<button id="talk">🎙  TALK TO JARVIS</button>
+<button class="secondary" id="voice">VOICE: BRITISH ENGLISH</button>
+<p class="hint">Tap the microphone and speak. Try “Hello”, “What time is it?” or “What is today's date?”<br>Voice recognition depends on Safari and your iPhone permissions.</p>
+</main>
+<script>
+const statusEl=document.getElementById('status'),reply=document.getElementById('reply'),talk=document.getElementById('talk'),voiceBtn=document.getElementById('voice');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recognition=null,listening=false,voices=[],britishVoice=null;
+function loadVoices(){voices=speechSynthesis.getVoices();britishVoice=voices.find(v=>/^en-GB/i.test(v.lang))||voices.find(v=>/British|United Kingdom/i.test(v.name))||null}
+loadVoices();speechSynthesis.onvoiceschanged=loadVoices;
+function speak(text){if(!('speechSynthesis'in window))return;loadVoices();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=.91;u.pitch=.88;if(britishVoice)u.voice=britishVoice;speechSynthesis.speak(u)}
+function respond(raw){const q=raw.toLowerCase();let a;if(q.includes('time'))a='The current time is '+new Intl.DateTimeFormat('en-GB',{hour:'numeric',minute:'2-digit'}).format(new Date())+'.';else if(q.includes('date')||q.includes('today'))a='Today is '+new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date())+'.';else if(q.includes('hello')||q.includes('hi jarvis'))a='Hello. JARVIS systems are online. How may I help?';else if(q.includes('who are you'))a='I am JARVIS, your personal iPhone assistant.';else if(q.includes('help'))a='Try asking me for the time or today’s date, or simply say hello.';else a='I heard you say: '+raw+'. My starter command system can answer time and date questions. More AI features can be connected in a future version.';reply.textContent=a;statusEl.textContent='RESPONSE READY';speak(a)}
+function stop(){if(recognition){recognition.stop()}listening=false;talk.textContent='🎙  TALK TO JARVIS';statusEl.textContent='PROCESSING'}
+talk.addEventListener('click',()=>{if(listening){stop();return}if(!SR){statusEl.textContent='VOICE INPUT NOT SUPPORTED';reply.textContent='This version of Safari does not support speech recognition. You can still use the British voice replies when commands are added.';return}recognition=new SR();recognition.lang='en-GB';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>{listening=true;talk.textContent='■  STOP LISTENING';statusEl.textContent='LISTENING — SPEAK NOW'};recognition.onresult=e=>respond(e.results[0][0].transcript);recognition.onerror=e=>{statusEl.textContent='VOICE INPUT ISSUE';reply.textContent='I could not hear that. Check microphone permission and try again.';listening=false;talk.textContent='🎙  TALK TO JARVIS'};recognition.onend=()=>{listening=false;talk.textContent='🎙  TALK TO JARVIS';if(statusEl.textContent.startsWith('LISTENING'))statusEl.textContent='SYSTEM STANDBY'};try{recognition.start()}catch(e){statusEl.textContent='PLEASE TRY AGAIN'}})
+voiceBtn.addEventListener('click',()=>{loadVoices();const name=britishVoice?britishVoice.name:'iPhone default English (UK) voice';reply.textContent='Selected voice: '+name+'.';speak('Good evening. British English voice system ready.')});
+</script>
+</body>
+</html>
